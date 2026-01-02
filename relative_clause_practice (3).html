@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Relative Clause Drag & Drop Practice</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f9f9f9; padding:20px; margin:0; }
+    h1 { text-align:center; }
+    .exercise { margin:20px 0; padding:15px; background:#fff; border:1px solid #ddd; border-radius:8px; }
+    .sentence { font-size:1.1em; margin-bottom:10px; display:flex; flex-wrap:wrap; }
+    .word, .dropzone {
+      display:inline-block; margin:4px; padding:6px 10px; border-radius:6px; min-width:60px; text-align:center;
+    }
+    .word { background:#ffffff; border:1px solid #ccc; }
+    .dropzone { border:2px dashed #aaa; background:#eaeaea; min-height:30px; }
+    .clause { margin:10px 0; padding:8px; background:#e0f7fa; border-radius:6px; width:fit-content; cursor:grab; }
+    .result { margin-top:10px; font-weight:bold; }
+    button { margin-top:10px; padding:6px 12px; font-size:1em; }
+    @media (max-width: 600px) {
+      .word, .dropzone { min-width: 40px; font-size: 1em; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Relative Clause Drag & Drop Practice</h1>
+  <p>Drag the relative clause into the correct place in the sentence. Then click "Check Answer".</p>
+
+  <div id="exercises"></div>
+
+  <script>
+    const exercises = [
+      { sentence:["The","girl","is","Mandy."], clause:"who likes pizzas", correctIndex:1 },
+      { sentence:["The","boy","is","Tom."], clause:"whose father is a doctor", correctIndex:1 },
+      { sentence:["The","teacher","is","Mr.","Lee."], clause:"whom all students respect", correctIndex:1 },
+      { sentence:["The","book","is","on","the","desk."], clause:"which I borrowed yesterday", correctIndex:1 },
+      { sentence:["The","day","is","Monday."], clause:"when we have English class", correctIndex:1 },
+      { sentence:["The","place","is","the","park."], clause:"where children play football", correctIndex:1 },
+      { sentence:["The","reason","is","important."], clause:"why we study English", correctIndex:1 },
+      { sentence:["The","man","is","my","uncle."], clause:"who lives next door", correctIndex:1 },
+      { sentence:["The","student","is","Anna."], clause:"whose bag is red", correctIndex:1 },
+      { sentence:["The","movie","is","funny."], clause:"which we watched last night", correctIndex:1 }
+    ];
+
+    function renderExercises() {
+      const container = document.getElementById("exercises");
+      exercises.forEach((ex, idx) => {
+        const div = document.createElement("div");
+        div.className = "exercise";
+
+        const sentenceDiv = document.createElement("div");
+        sentenceDiv.className = "sentence";
+
+        ex.sentence.forEach((word, i) => {
+          const wordSpan = document.createElement("span");
+          wordSpan.className = "word";
+          wordSpan.textContent = word;
+          sentenceDiv.appendChild(wordSpan);
+
+          if (i < ex.sentence.length) {
+            const zone = document.createElement("span");
+            zone.className = "dropzone";
+            zone.dataset.index = i + 1;
+            zone.addEventListener("dragover", e => e.preventDefault());
+            zone.addEventListener("drop", e => {
+              e.preventDefault();
+              zone.textContent = ex.clause;
+              ex.userIndex = parseInt(zone.dataset.index);
+            });
+            sentenceDiv.appendChild(zone);
+          }
+        });
+
+        const clauseDiv = document.createElement("div");
+        clauseDiv.className = "clause";
+        clauseDiv.textContent = ex.clause;
+        clauseDiv.draggable = true;
+        clauseDiv.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text/plain", idx);
+        });
+
+        const btn = document.createElement("button");
+        btn.textContent = "Check Answer";
+        btn.onclick = () => {
+          const resultDiv = div.querySelector(".result");
+          if (ex.userIndex === undefined) {
+            resultDiv.textContent = "⚠️ Please drag the clause into the sentence.";
+            resultDiv.style.color = "orange";
+          } else if (ex.userIndex === ex.correctIndex) {
+            resultDiv.textContent = "✅ Correct!";
+            resultDiv.style.color = "green";
+          } else {
+            resultDiv.textContent = "❌ Try again.";
+            resultDiv.style.color = "red";
+          }
+        };
+
+        const resultDiv = document.createElement("div");
+        resultDiv.className = "result";
+
+        div.appendChild(sentenceDiv);
+        div.appendChild(clauseDiv);
+        div.appendChild(btn);
+        div.appendChild(resultDiv);
+        container.appendChild(div);
+      });
+    }
+
+    renderExercises();
+  </script>
+</body>
+</html>
